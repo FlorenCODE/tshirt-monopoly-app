@@ -3,8 +3,17 @@ $ErrorActionPreference = "Stop"
 $repoOwner = "FlorenCODE"
 $repoName  = "tshirt-monopoly-app"
 
+$rscript = Get-ChildItem "C:\Program Files\R" -Recurse -Filter Rscript.exe |
+           Sort-Object FullName -Descending |
+           Select-Object -First 1 -ExpandProperty FullName
+
+if (-not $rscript) {
+    throw "Rscript.exe was not found. Make sure R is installed."
+}
+
+Write-Host "Using Rscript at $rscript"
 Write-Host "Step 1. Exporting Shinylive app..."
-& "C:\Program Files\R\R-4.5.2\bin\Rscript.exe" deploy_app.R
+& $rscript deploy_app.R
 
 if (-not (Test-Path ".git")) {
     Write-Host "Step 2. Initializing local git repository..."
@@ -25,13 +34,8 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host "No new commit created. Continuing anyway."
 }
 
-$remoteExists = $false
-try {
-    git remote get-url origin | Out-Null
-    $remoteExists = $true
-} catch {
-    $remoteExists = $false
-}
+$originUrl = git remote get-url origin 2>$null
+$remoteExists = ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($originUrl))
 
 if (-not $remoteExists) {
     Write-Host "Step 4. Creating GitHub repository and pushing..."
