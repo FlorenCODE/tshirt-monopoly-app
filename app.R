@@ -2,8 +2,12 @@ library(shiny)
 library(ggplot2)
 library(dplyr)
 library(tibble)
-install.packages(c("shinylive", "httpuv"))
-shinylive::export(appdir = ".", destdir = "docs")
+
+if (FALSE) {
+  library(hms)
+  library(prettyunits)
+  library(progress)
+}
 
 money_billions <- function(x) {
   paste0("$", format(round(x, 1), trim = TRUE, scientific = FALSE), "B")
